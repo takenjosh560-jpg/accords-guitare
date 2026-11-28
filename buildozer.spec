@@ -14,6 +14,8 @@ fullscreen = 1
 # Aucune permission : les réglages sont stockés dans le dossier privé de l'appli
 android.permissions =
 android.api = 33
+android.ndk = 25b
+p4a.branch = v2023.09.16
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
