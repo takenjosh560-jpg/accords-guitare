@@ -32,10 +32,12 @@ jobs:
           pip install --upgrade pip
           pip install buildozer Cython==0.29.33 virtualenv
 
-      - name: Compiler l'APK
-        shell: bash
-        run: buildozer android debug 2>&1 | tee build.log
-
+      - name: Afficher la fin du journal
+        if: failure()
+        run: |
+          n=$(grep -n "# Command failed" build.log | head -1 | cut -d: -f1)
+          sed -n "$((n-80)),$((n))p" build.log | cut -c1-300
+          
       - name: Afficher la fin du journal
         if: failure()
         run: grep -v '^#    ' build.log | tail -n 150
