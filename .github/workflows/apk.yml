@@ -33,7 +33,12 @@ jobs:
           pip install buildozer Cython==0.29.33 virtualenv
 
       - name: Compiler l'APK
-        run: buildozer -v android debug
+        shell: bash
+        run: buildozer android debug 2>&1 | tee build.log
+
+      - name: Afficher la fin du journal
+        if: failure()
+        run: tail -n 120 build.log
 
       - name: Envoyer l'APK
         uses: actions/upload-artifact@v4
