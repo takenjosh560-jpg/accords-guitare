@@ -7,7 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -32,18 +32,21 @@ jobs:
           pip install --upgrade pip
           pip install buildozer Cython==0.29.33 virtualenv
 
-      - name: Afficher la fin du journal
+      - name: Compiler l'APK
+        shell: bash
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee build.log
+
+      - name: Afficher l'erreur
         if: failure()
         run: |
           n=$(grep -n "# Command failed" build.log | head -1 | cut -d: -f1)
-          sed -n "$((n-80)),$((n))p" build.log | cut -c1-300
-          
-      - name: Afficher la fin du journal
-        if: failure()
-        run: grep -v '^#    ' build.log | tail -n 150
+          if [ -n "$n" ]; then sed -n "$((n-80)),$((n))p" build.log | cut -c1-300; else tail -n 80 build.log | cut -c1-300; fi
 
       - name: Envoyer l'APK
         uses: actions/upload-artifact@v4
         with:
           name: AccordsGuitare-apk
           path: bin/*.apk
+          if-no-files-found: error
